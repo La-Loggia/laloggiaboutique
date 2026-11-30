@@ -39,6 +39,13 @@ export const getMatchingPreset = (state: VisibilityState): string | null => {
   return match?.label ?? null;
 };
 
+/** Visibilidad por defecto de cada sección; se aplica siempre al elegir sección. */
+export const defaultVisibilityFor = (cat: ProductCategory): VisibilityState => {
+  if (cat === 'outfits') return { showInLatest: false, showInSection: true, showInBrand: false };
+  if (cat === 'jeans') return { showInLatest: true, showInSection: true, showInBrand: false };
+  return { showInLatest: true, showInSection: true, showInBrand: true };
+};
+
 const categoryLabels: Record<ProductCategory, string> = {
   'ropa': 'Novedades',
   'bolsos': 'Bolsos',
@@ -94,11 +101,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
 
   const handleSelectSection = (cat: ProductCategory) => {
     setSelectedCategory(cat);
-    if (cat === 'jeans') {
-      setVisibility({ showInLatest: true, showInSection: true, showInBrand: false });
-    } else if (cat === 'outfits') {
-      setVisibility({ showInLatest: false, showInSection: true, showInBrand: false });
-    }
+    setVisibility(defaultVisibilityFor(cat));
     setStep('details');
   };
 

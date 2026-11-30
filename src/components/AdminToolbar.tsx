@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import UploadProductDialog from '@/components/UploadProductDialog';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminContext } from '@/contexts/AdminContext';
@@ -50,35 +51,6 @@ const AdminToolbar = () => {
     );
   }
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    try {
-      const imageUrl = await uploadImage.mutateAsync(file);
-      const activeCampaign = campaigns?.find(c => c.isActive);
-      
-      await createProduct.mutateAsync({
-        brand: selectedBrand,
-        imageUrl,
-        campaignId: activeCampaign?.id,
-        category: selectedCategory,
-      });
-      
-      toast.success('Producto añadido correctamente');
-      setShowUploadPanel(false);
-    } catch (error) {
-      toast.error('Error al subir la imagen');
-      console.error(error);
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
-
   const handleLogout = async () => {
     await signOut();
     setIsEditMode(false);
@@ -88,7 +60,7 @@ const AdminToolbar = () => {
   return (
     <>
       {/* Fixed bottom toolbar */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-2">
+      <div className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-2 ${showUploadPanel ? 'hidden' : ''}`}>
         {/* Main toolbar */}
         <div className="flex items-center gap-3 bg-foreground text-background px-4 py-2.5 rounded-full shadow-lg">
           {/* Collapse button */}
@@ -121,7 +93,7 @@ const AdminToolbar = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setShowUploadPanel(!showUploadPanel)}
+            onClick={() => setShowUploadPanel(true)}
             className="text-background hover:text-background hover:bg-background/20 gap-2 px-2"
           >
             <Upload className="w-4 h-4" />
@@ -155,73 +127,7 @@ const AdminToolbar = () => {
         </div>
       </div>
       
-      {/* Upload panel */}
-      {showUploadPanel && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[150] bg-background border border-border rounded-xl shadow-xl p-4 w-[90vw] max-w-xs animate-scale-in">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-sm">Subir nuevo producto</h3>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowUploadPanel(false)}
-              className="h-6 w-6"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
-          
-          <div className="space-y-3">
-            <Select value={selectedCategory} onValueChange={(v) => setSelectedCategory(v as ProductCategory)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sección" />
-              </SelectTrigger>
-              <SelectContent>
-                {(['ropa', 'bolsos', 'plumiferos', 'camisetas', 'jeans'] as ProductCategory[]).map((cat) => (
-                  <SelectItem key={cat} value={cat}>{categoryLabels[cat]}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            {selectedCategory !== 'jeans' && (
-              <Select value={selectedBrand} onValueChange={(v) => setSelectedBrand(v as Brand)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Marca" />
-                </SelectTrigger>
-                <SelectContent>
-                  {brands.map((brand) => (
-                    <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
-            
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-              className="w-full"
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              {isUploading ? 'Subiendo...' : 'Seleccionar imagen'}
-            </Button>
-          </div>
-        </div>
-      )}
-      
-      {/* Overlay when upload panel is open */}
-      {showUploadPanel && (
-        <div 
-          className="fixed inset-0 z-[140] bg-foreground/20"
-          onClick={() => setShowUploadPanel(false)}
-        />
-      )}
+      <UploadProductDialog open={showUploadPanel} onClose={() => setShowUploadPanel(false)} />
     </>
   );
 };
