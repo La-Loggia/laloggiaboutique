@@ -18,7 +18,8 @@ const ProductInterestPanel = ({ product, scrollRef, whatsappUrl }: { product: Pr
     const onScroll = () => {
       const current = container.scrollTop;
       if (Math.abs(current - anchor) < 6 && current > 20) return;
-      setVisible(previous => productPanelVisible(anchor, current, previous));
+      const previousScroll = anchor;
+      setVisible(previous => productPanelVisible(previousScroll, current, previous));
       anchor = current;
     };
     container.addEventListener('scroll', onScroll, { passive: true });
