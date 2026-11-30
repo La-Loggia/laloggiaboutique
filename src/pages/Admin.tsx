@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -95,7 +96,23 @@ interface SortableProductProps {
   onChangeVisibility: (product: Product, state: Partial<VisibilityState>) => void;
   onReturnToSubmissions: (product: Product) => void;
   onChangeCaption: (product: Product, caption: string) => void;
+  onChangeName: (product: Product, name: string) => Promise<void>;
 }
+
+const NameEditor = ({ product, onSave }: { product: Product; onSave: (product: Product, name: string) => Promise<void> }) => {
+  const [value, setValue] = useState(product.name ?? '');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setValue(product.name ?? ''), [product.name]);
+  return (
+    <div className="mt-2 space-y-1">
+      <Input value={value} onChange={e => setValue(e.target.value)} aria-label="Nombre del producto" placeholder="Nombre del producto (opcional)" className="h-8 text-xs" />
+      {value.trim() !== (product.name ?? '').trim() && <Button size="sm" variant="outline" disabled={saving} className="h-7 text-xs" onClick={async () => {
+        setSaving(true);
+        try { await onSave(product, value); } finally { setSaving(false); }
+      }}>{saving ? 'Guardando…' : 'Guardar nombre'}</Button>}
+    </div>
+  );
+};
 
 const CaptionEditor = ({ product, onSave }: { product: Product; onSave: (product: Product, caption: string) => void }) => {
   const [value, setValue] = useState(product.caption ?? '');
@@ -119,7 +136,7 @@ const CaptionEditor = ({ product, onSave }: { product: Product; onSave: (product
   );
 };
 
-const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, onReplaceImage, onChangeBrand, onChangeCategory, onChangeVisibility, onReturnToSubmissions, onChangeCaption }: SortableProductProps) => {
+const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, onReplaceImage, onChangeBrand, onChangeCategory, onChangeVisibility, onReturnToSubmissions, onChangeCaption, onChangeName }: SortableProductProps) => {
 
   const {
     attributes,
@@ -244,6 +261,7 @@ const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, on
             onChange={(state) => onChangeVisibility(product, state)}
           />
           <CaptionEditor product={product} onSave={onChangeCaption} />
+          <NameEditor product={product} onSave={onChangeName} />
         </div>
       </div>
     </div>
@@ -393,6 +411,15 @@ const Admin = () => {
       toast.success(caption.trim() ? 'Leyenda guardada' : 'Leyenda eliminada');
     } catch (error) {
       toast.error('Error al guardar la leyenda');
+    }
+  };
+
+  const handleChangeName = async (product: Product, name: string) => {
+    try {
+      await updateProduct.mutateAsync({ id: product.id, name });
+      toast.success(name.trim() ? 'Nombre guardado' : 'Nombre eliminado');
+    } catch {
+      toast.error('Error al guardar el nombre');
     }
   };
 
@@ -591,6 +618,7 @@ const Admin = () => {
                                 onChangeVisibility={handleChangeVisibility}
                                 onReturnToSubmissions={handleReturnToSubmissions}
                                 onChangeCaption={handleChangeCaption}
+                                onChangeName={handleChangeName}
                               />
                             ))}
                           </div>

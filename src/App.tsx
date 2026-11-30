@@ -27,6 +27,8 @@ import NotFound from "./pages/NotFound";
 import ModaItalianaAlicante from "./pages/ModaItalianaAlicante";
 import RebajasIsland from "@/components/RebajasIsland";
 import OwnerAccess from "@/components/OwnerAccess";
+import { InterestCartProvider } from '@/contexts/InterestCartContext';
+import InterestCart from '@/components/InterestCart';
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,7 @@ const App = () => (
     <AuthProvider>
       <AdminProvider>
         <ViewedProductsProvider>
+        <InterestCartProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -63,8 +66,10 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <RebajasIsland />
+            <InterestCart />
           </BrowserRouter>
         </TooltipProvider>
+        </InterestCartProvider>
         </ViewedProductsProvider>
       </AdminProvider>
     </AuthProvider>

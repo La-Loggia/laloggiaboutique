@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS name text; COMMENT ON COLUMN public.products.name IS 'Optional product name, independent of the outfit caption. Existing catalog entries remain unchanged.';

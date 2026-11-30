@@ -5,6 +5,7 @@ import type { Product } from './useProducts';
 
 interface RawProduct {
   id: string;
+  name?: string | null;
   brand: Brand;
   image_url: string;
   is_active: boolean;
@@ -21,6 +22,7 @@ interface RawProduct {
 
 const mapProduct = (raw: RawProduct): Product => ({
   id: raw.id,
+  name: raw.name ?? null,
   brand: raw.brand,
   imageUrl: raw.image_url,
   isActive: raw.is_active,

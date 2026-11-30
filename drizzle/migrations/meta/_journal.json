@@ -29,6 +29,13 @@
       "when": 1796041569731,
       "tag": "0003_add_outfits_and_caption",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796044911443,
+      "tag": "0004_add_product_name",
+      "breakpoints": true
     }
   ]
 }

@@ -127,6 +127,7 @@ export type Database = {
           id: string
           image_url: string
           is_active: boolean
+          name: string | null
           on_sale: boolean
           show_in_brand: boolean
           show_in_latest: boolean
@@ -144,6 +145,7 @@ export type Database = {
           id?: string
           image_url: string
           is_active?: boolean
+          name?: string | null
           on_sale?: boolean
           show_in_brand?: boolean
           show_in_latest?: boolean
@@ -161,6 +163,7 @@ export type Database = {
           id?: string
           image_url?: string
           is_active?: boolean
+          name?: string | null
           on_sale?: boolean
           show_in_brand?: boolean
           show_in_latest?: boolean

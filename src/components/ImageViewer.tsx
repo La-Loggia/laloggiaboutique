@@ -5,7 +5,9 @@ import { Product, useProductImages, useProductsByBrand, useLatestProducts, usePr
 import { getBrandDisplayName } from '@/lib/brandUtils';
 import { getOptimizedImageUrl, getThumbnailUrl } from '@/lib/imageOptimization';
 import { useViewedProducts, seededShuffle } from '@/contexts/ViewedProductsContext';
-import WhatsAppButton from './WhatsAppButton';
+import ProductInterestPanel from './ProductInterestPanel';
+import { InterestCartButton } from './InterestCart';
+import { productName } from '@/lib/interestCart';
 import SaleBadge from './SaleBadge';
 import MobileProductGallery from './MobileProductGallery';
 
@@ -215,7 +217,7 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
   };
 
   const currentImageUrl = allImages[currentIndex];
-  const messageWithImage = `${whatsappMessage}\n\nPrenda: ${currentImageUrl}`;
+  const messageWithImage = `${whatsappMessage}\n\n${productName(product)}\nPrenda: ${currentImageUrl}`;
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(messageWithImage)}`;
 
   return (
@@ -237,7 +239,7 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
         </div>
 
         {/* Navigation bar - BELOW BANNER */}
-        <nav className="flex items-center px-4 py-2.5">
+        <nav className="flex items-center justify-between px-4 py-1">
           {/* Back button */}
           <button
             onClick={onClose}
@@ -246,11 +248,12 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs tracking-[0.15em] uppercase">Volver</span>
           </button>
+          <InterestCartButton />
         </nav>
       </header>
 
       {/* Main content */}
-      <div className="pt-28 md:pt-28 pb-28 md:pb-24">
+      <div className="pt-28 md:pt-28 pb-44 md:pb-44">
         <MobileProductGallery
           images={allImages}
           alt={product.category === 'outfits' ? 'Outfit de inspiración La Loggia' : `Prenda de ${product.brand ? getBrandDisplayName(product.brand) : 'Espacio Jeans'}`}
@@ -402,7 +405,7 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
       </div>
 
       {/* WhatsApp button - fixed on both mobile and desktop */}
-      <WhatsAppButton href={whatsappUrl} fixed label="Preguntar en La Loggia más información sobre esta prenda" />
+      <ProductInterestPanel product={product} scrollRef={contentRef} whatsappUrl={whatsappUrl} />
 
       {/* Fullscreen image modal - true fullscreen like COS */}
       {isFullscreen && (

@@ -5,7 +5,9 @@ import { Product, useProductImages } from '@/hooks/useProducts';
 import { useBolsosByBrand, useBolsosExcludingBrand, BolsoBrand } from '@/hooks/useBolsos';
 import { getBrandDisplayName } from '@/lib/brandUtils';
 import { getOptimizedImageUrl, getThumbnailUrl } from '@/lib/imageOptimization';
-import WhatsAppButton from './WhatsAppButton';
+import ProductInterestPanel from './ProductInterestPanel';
+import { InterestCartButton } from './InterestCart';
+import { productName } from '@/lib/interestCart';
 import MobileProductGallery from './MobileProductGallery';
 
 interface BolsosImageViewerProps {
@@ -200,7 +202,7 @@ const BolsosImageViewer = ({ product, onClose, onProductClick }: BolsosImageView
   };
 
   const currentImageUrl = allImages[currentIndex];
-  const messageWithImage = `${whatsappMessage}\n\nBolso: ${currentImageUrl}`;
+  const messageWithImage = `${whatsappMessage}\n\n${productName(product)}\nBolso: ${currentImageUrl}`;
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(messageWithImage)}`;
 
   return (
@@ -222,7 +224,7 @@ const BolsosImageViewer = ({ product, onClose, onProductClick }: BolsosImageView
         </div>
 
         {/* Navigation bar - BELOW BANNER */}
-        <nav className="flex items-center px-4 py-2.5">
+        <nav className="flex items-center justify-between px-4 py-1">
           {/* Back button */}
           <button
             onClick={onClose}
@@ -231,11 +233,12 @@ const BolsosImageViewer = ({ product, onClose, onProductClick }: BolsosImageView
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs tracking-[0.15em] uppercase">Volver</span>
           </button>
+          <InterestCartButton />
         </nav>
       </header>
 
       {/* Main content */}
-      <div className="pt-28 md:pt-28 pb-28 md:pb-24">
+      <div className="pt-28 md:pt-28 pb-44 md:pb-44">
         <MobileProductGallery
           images={allImages}
           alt={`Bolso de ${getBrandDisplayName(product.brand)}`}
@@ -375,7 +378,7 @@ const BolsosImageViewer = ({ product, onClose, onProductClick }: BolsosImageView
       </div>
 
       {/* WhatsApp button */}
-      <WhatsAppButton href={whatsappUrl} fixed label="Preguntar en La Loggia más información sobre este bolso" />
+      <ProductInterestPanel product={product} scrollRef={contentRef} whatsappUrl={whatsappUrl} />
 
       {/* Fullscreen image modal */}
       {isFullscreen && (

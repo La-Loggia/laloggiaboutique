@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Upload, X, Eye, ChevronRight } from 'lucide-react';
@@ -71,6 +72,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaig
   const [selectedBrand, setSelectedBrand] = useState<Brand>(initialBrand || 'MOOR');
   const [visibility, setVisibility] = useState<VisibilityState>({ showInLatest: true, showInSection: true, showInBrand: true });
   const [caption, setCaption] = useState('');
+  const [name, setName] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -90,6 +92,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaig
     setSelectedBrand(initialBrand || 'MOOR');
     setVisibility({ showInLatest: true, showInSection: true, showInBrand: true });
     setCaption('');
+    setName('');
     setIsUploading(false);
     setPreviewUrl(null);
     setSelectedFile(null);
@@ -130,6 +133,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaig
         showInSection: isOutfit ? true : visibility.showInSection,
         showInBrand: isNoBrand ? false : visibility.showInBrand,
         caption,
+        name,
         campaignId,
       });
       if (onPublished) await onPublished(created);
@@ -152,7 +156,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaig
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-serif tracking-wide">
-            {step === 'section' ? 'Selecciona la sección' : `Nueva prenda — ${categoryLabels[selectedCategory!]}`}
+            {step === 'section' ? 'Selecciona la sección' : `Nueva prenda — ${selectedCategory ? categoryLabels[selectedCategory] : ''}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -240,6 +244,11 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaig
                 )}
               </div>
             </div>)}
+
+            <div className="space-y-2">
+              <label htmlFor="new-product-name" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nombre del producto (opcional)</label>
+              <Input id="new-product-name" value={name} onChange={e => setName(e.target.value)} placeholder="Abrigo corto efecto pelo" />
+            </div>
 
             <div className="space-y-2">
               <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Leyenda (opcional)</label>

@@ -13,6 +13,7 @@ export type ProductCategory = 'ropa' | 'bolsos' | 'plumiferos' | 'camisetas' | '
 
 export interface Product {
   id: string;
+  name?: string | null;
   brand: Brand | null;
   imageUrl: string;
   isActive: boolean;
@@ -31,6 +32,7 @@ export interface Product {
 
 interface RawProduct {
   id: string;
+  name?: string | null;
   brand: Brand | null;
   image_url: string;
   is_active: boolean;
@@ -47,6 +49,7 @@ interface RawProduct {
 
 const mapProduct = (raw: RawProduct): Product => ({
   id: raw.id,
+  name: raw.name ?? null,
   brand: raw.brand,
   imageUrl: raw.image_url,
   isActive: raw.is_active,
@@ -295,8 +298,9 @@ export const useCreateProduct = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ brand, imageUrl, campaignId, category, showInLatest, showInSection, showInBrand, caption }: { 
+    mutationFn: async ({ brand, imageUrl, campaignId, category, showInLatest, showInSection, showInBrand, caption, name }: { 
       brand?: Brand | null; 
+      name?: string | null;
       imageUrl: string; 
       caption?: string | null;
       campaignId?: string; 
@@ -319,6 +323,7 @@ export const useCreateProduct = () => {
           show_in_section: showInSection ?? true,
           show_in_brand: showInBrand ?? true,
           caption: caption?.trim() ? caption.trim() : null,
+          name: name?.trim() || null,
         } as any)
         .select()
         .single();
@@ -336,8 +341,9 @@ export const useUpdateProduct = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ id, isActive, brand, campaignId, imageUrl, category, showInLatest, showInSection, showInBrand, caption }: { 
+    mutationFn: async ({ id, isActive, brand, campaignId, imageUrl, category, showInLatest, showInSection, showInBrand, caption, name }: { 
       id: string; 
+      name?: string | null;
       caption?: string | null;
       isActive?: boolean; 
       brand?: Brand | null; 
@@ -358,6 +364,7 @@ export const useUpdateProduct = () => {
       if (showInSection !== undefined) updates.show_in_section = showInSection;
       if (showInBrand !== undefined) updates.show_in_brand = showInBrand;
       if (caption !== undefined) updates.caption = caption?.trim() ? caption.trim() : null;
+      if (name !== undefined) updates.name = name?.trim() || null;
       
       const { error } = await supabase
         .from('products')
@@ -368,6 +375,8 @@ export const useUpdateProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['bolsos'] });
+      queryClient.invalidateQueries({ queryKey: ['interest-cart'] });
     },
   });
 };
