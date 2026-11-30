@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Rediseñar el menú blanco con grupos editoriales, ocultar Rebajas, Plumíferos y Novedades marcas, y dejar Alicante discreto.
+- [x] Comprobar desplegables, navegación y presentación del menú en móvil y escritorio sin publicar.
+
 - [x] Nombre opcional editable al subir y en administración, separado de la leyenda.
 - [x] Caja móvil que se oculta al bajar y reaparece al subir.
 - [x] Carrito de interés persistente con consulta conjunta por WhatsApp, sin precios ni pagos.
