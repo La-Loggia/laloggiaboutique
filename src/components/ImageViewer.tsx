@@ -7,6 +7,7 @@ import { getOptimizedImageUrl, getThumbnailUrl } from '@/lib/imageOptimization';
 import { useViewedProducts, seededShuffle } from '@/contexts/ViewedProductsContext';
 import WhatsAppButton from './WhatsAppButton';
 import SaleBadge from './SaleBadge';
+import MobileProductGallery from './MobileProductGallery';
 
 interface ImageViewerProps {
   product: Product;
@@ -220,6 +221,7 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
   return (
     <div 
       ref={contentRef} 
+      data-product-viewer
       className={`fixed inset-0 z-[100] bg-background overflow-y-auto transition-opacity duration-300 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
     >
       {/* Fixed header with banner + navigation */}
@@ -249,8 +251,15 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
 
       {/* Main content */}
       <div className="pt-28 md:pt-28 pb-28 md:pb-24">
+        <MobileProductGallery
+          images={allImages}
+          alt={product.category === 'outfits' ? 'Outfit de inspiración La Loggia' : `Prenda de ${product.brand ? getBrandDisplayName(product.brand) : 'Espacio Jeans'}`}
+          onSale={product.onSale}
+          onActiveImage={setCurrentIndex}
+          onOpenImage={index => { setCurrentIndex(index); setIsFullscreen(true); }}
+        />
         {/* Product images section */}
-        <div className="px-3 md:px-8 max-w-6xl mx-auto">
+        <div className="hidden md:block px-3 md:px-8 max-w-6xl mx-auto">
           {/* Thumbnails on left + Main image on right (both mobile and desktop) */}
           <div className="flex gap-1 md:gap-2">
             {/* Thumbnails column - left side on both mobile and desktop */}
