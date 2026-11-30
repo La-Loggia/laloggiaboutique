@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Upload, X, Eye, ChevronRight } from 'lucide-react';
@@ -44,6 +45,7 @@ const categoryLabels: Record<ProductCategory, string> = {
   'plumiferos': 'Plumíferos',
   'camisetas': 'Camisetas',
   'jeans': 'Espacio Jeans',
+  'outfits': 'Inspírate (outfits)',
 };
 
 interface UploadProductDialogProps {
@@ -59,6 +61,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<Brand>(initialBrand || 'MOOR');
   const [visibility, setVisibility] = useState<VisibilityState>({ showInLatest: true, showInSection: true, showInBrand: true });
+  const [caption, setCaption] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -77,6 +80,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
     setSelectedCategory(null);
     setSelectedBrand(initialBrand || 'MOOR');
     setVisibility({ showInLatest: true, showInSection: true, showInBrand: true });
+    setCaption('');
     setIsUploading(false);
     setPreviewUrl(null);
     setSelectedFile(null);
@@ -92,6 +96,8 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
     setSelectedCategory(cat);
     if (cat === 'jeans') {
       setVisibility({ showInLatest: true, showInSection: true, showInBrand: false });
+    } else if (cat === 'outfits') {
+      setVisibility({ showInLatest: false, showInSection: true, showInBrand: false });
     }
     setStep('details');
   };
@@ -103,18 +109,22 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
     setPreviewUrl(URL.createObjectURL(file));
   };
 
+  const isOutfit = selectedCategory === 'outfits';
+  const isNoBrand = selectedCategory === 'jeans' || isOutfit;
+
   const handleUpload = async () => {
     if (!selectedFile || !selectedCategory) return;
     setIsUploading(true);
     try {
       const imageUrl = await uploadImage.mutateAsync(selectedFile);
       const created = await createProduct.mutateAsync({
-        brand: selectedCategory === 'jeans' ? null : selectedBrand,
+        brand: isNoBrand ? null : selectedBrand,
         imageUrl,
         category: selectedCategory,
-        showInLatest: visibility.showInLatest,
-        showInSection: visibility.showInSection,
-        showInBrand: selectedCategory === 'jeans' ? false : visibility.showInBrand,
+        showInLatest: isOutfit ? false : visibility.showInLatest,
+        showInSection: isOutfit ? true : visibility.showInSection,
+        showInBrand: isNoBrand ? false : visibility.showInBrand,
+        caption,
       });
       if (onPublished) await onPublished(created);
       toast.success('Prenda añadida correctamente');
@@ -128,7 +138,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
     }
   };
 
-  const showBrand = selectedCategory !== 'jeans';
+  const showBrand = !isNoBrand;
   const matchingPreset = getMatchingPreset(visibility);
 
   return (
@@ -142,7 +152,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
 
         {step === 'section' ? (
           <div className="grid grid-cols-1 gap-3 py-2">
-            {(['ropa', 'bolsos', 'plumiferos', 'camisetas', 'jeans'] as ProductCategory[]).map((cat) => (
+            {(['ropa', 'bolsos', 'plumiferos', 'camisetas', 'jeans', 'outfits'] as ProductCategory[]).map((cat) => (
               <button
                 key={cat}
                 onClick={() => handleSelectSection(cat)}
@@ -176,7 +186,13 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
               </div>
             )}
 
-            <div className="space-y-3">
+            {isOutfit && (
+              <p className="text-xs text-muted-foreground">
+                Sube la foto final ya terminada. El outfit solo se muestra en «Inspírate», sin marca ni novedades.
+              </p>
+            )}
+
+            {!isOutfit && (<div className="space-y-3">
               <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" />
                 ¿Dónde se muestra?
@@ -217,6 +233,16 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
                   </label>
                 )}
               </div>
+            </div>)}
+
+            <div className="space-y-2">
+              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Leyenda (opcional)</label>
+              <Textarea
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder={'Una prenda por línea\nBomber gales — Saint Tropez\nBolso — Rive Gauche'}
+                className="min-h-[80px] text-sm"
+              />
             </div>
 
             <div className="space-y-2">

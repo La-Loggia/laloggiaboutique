@@ -17,6 +17,7 @@ const categoryLabels: Record<ProductCategory, string> = {
   'plumiferos': 'Plumíferos',
   'camisetas': 'Camisetas',
   'jeans': 'Espacio Jeans',
+  'outfits': 'Inspírate (outfits)',
 };
 
 const AdminToolbar = () => {

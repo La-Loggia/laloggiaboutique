@@ -65,7 +65,7 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
   ];
 
   // For jeans/no-brand products, hide the "more from brand" section entirely
-  const moreBrandProducts = (product.category === 'jeans' || !product.brand)
+  const moreBrandProducts = (product.category === 'jeans' || product.category === 'outfits' || !product.brand)
     ? []
     : brandProducts.filter(p => p.id !== product.id).slice(0, 10);
 
@@ -287,13 +287,21 @@ const ImageViewer = ({ product, onClose, onProductClick }: ImageViewerProps) => 
               {product.onSale && <SaleBadge />}
               <img
                 src={getOptimizedImageUrl(allImages[currentIndex], { width: 800, quality: 85 })}
-                alt={`Prenda de ${product.brand ? getBrandDisplayName(product.brand) : 'Espacio Jeans'}`}
+                alt={product.category === 'outfits' ? 'Outfit de inspiración La Loggia boutique Alicante' : `Prenda de ${product.brand ? getBrandDisplayName(product.brand) : 'Espacio Jeans'}`}
                 className="w-auto max-w-[65vw] md:max-w-lg h-full object-contain rounded cursor-pointer"
                 onClick={() => setIsFullscreen(true)}
               />
             </div>
           </div>
         </div>
+
+        {product.caption?.trim() && (
+          <div className="px-3 md:px-8 max-w-6xl mx-auto mt-4">
+            <p className="whitespace-pre-line text-center text-xs md:text-sm tracking-[0.08em] leading-relaxed text-muted-foreground">
+              {product.caption.trim()}
+            </p>
+          </div>
+        )}
 
         {/* Divider */}
         <div className="w-full h-px bg-border my-3 md:my-4" />

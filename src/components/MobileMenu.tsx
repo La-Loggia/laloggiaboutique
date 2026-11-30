@@ -151,6 +151,17 @@ const MobileMenu = () => {
             </Link>
           </div>
 
+          {/* Inspírate */}
+          <div className="border-t border-border/30">
+            <Link 
+              to="/outfits" 
+              onClick={handleLinkClick}
+              className="block px-6 py-3 text-sm tracking-[0.15em] uppercase text-foreground hover:bg-muted/50 transition-colors"
+            >
+              Inspírate
+            </Link>
+          </div>
+
           {/* Camisetas */}
           <div className="border-t border-border/30">
             <Link 

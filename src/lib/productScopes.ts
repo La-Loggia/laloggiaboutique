@@ -3,7 +3,7 @@ import { brands } from '@/data/products';
 import { getBrandDisplayName } from '@/lib/brandUtils';
 import type { Product, ProductCategory } from '@/hooks/useProducts';
 
-export type SectionKey = 'novedades' | 'ropa' | 'bolsos' | 'plumiferos' | 'camisetas' | 'jeans' | 'rebajas';
+export type SectionKey = 'novedades' | 'ropa' | 'bolsos' | 'plumiferos' | 'camisetas' | 'jeans' | 'outfits' | 'rebajas';
 
 export type ProductScope =
   | { type: 'section'; value: SectionKey }
@@ -16,6 +16,7 @@ export const sectionLabels: Record<SectionKey, string> = {
   plumiferos: 'Plumíferos / Chalecos',
   camisetas: 'Camisetas',
   jeans: 'Espacio Jeans',
+  outfits: 'Inspírate (outfits)',
   rebajas: 'Rebajas',
 };
 
@@ -26,6 +27,7 @@ export const sectionKeys: SectionKey[] = [
   'plumiferos',
   'camisetas',
   'jeans',
+  'outfits',
   'rebajas',
 ];
 
@@ -38,10 +40,10 @@ export const scopeKey = (scope: ProductScope): string => `${scope.type}:${scope.
 
 const matchesScope = (product: Product, scope: ProductScope): boolean => {
   if (scope.type === 'brand') {
-    return product.brand === scope.value && product.showInBrand;
+    return product.brand === scope.value && product.showInBrand && product.category !== 'outfits';
   }
-  if (scope.value === 'novedades') return product.showInLatest;
-  if (scope.value === 'rebajas') return product.onSale;
+  if (scope.value === 'novedades') return product.showInLatest && product.category !== 'outfits';
+  if (scope.value === 'rebajas') return product.onSale && product.category !== 'outfits';
   return product.category === (scope.value as ProductCategory) && product.showInSection;
 };
 

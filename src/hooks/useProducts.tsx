@@ -9,7 +9,7 @@ export interface ProductImage {
   displayOrder: number;
 }
 
-export type ProductCategory = 'ropa' | 'bolsos' | 'plumiferos' | 'camisetas' | 'jeans';
+export type ProductCategory = 'ropa' | 'bolsos' | 'plumiferos' | 'camisetas' | 'jeans' | 'outfits';
 
 export interface Product {
   id: string;
@@ -24,6 +24,8 @@ export interface Product {
   showInBrand: boolean;
   category: ProductCategory;
   onSale: boolean;
+  /** Leyenda opcional: prendas y marcas, una por línea */
+  caption: string | null;
   additionalImages?: ProductImage[];
 }
 
@@ -40,6 +42,7 @@ interface RawProduct {
   show_in_brand: boolean;
   category: ProductCategory;
   on_sale?: boolean;
+  caption?: string | null;
 }
 
 const mapProduct = (raw: RawProduct): Product => ({
@@ -55,6 +58,7 @@ const mapProduct = (raw: RawProduct): Product => ({
   showInBrand: raw.show_in_brand,
   category: raw.category,
   onSale: raw.on_sale ?? false,
+  caption: raw.caption ?? null,
 });
 
 const mapProductImage = (raw: { id: string; product_id: string; image_url: string; display_order: number }): ProductImage => ({
@@ -89,6 +93,7 @@ export const useActiveProducts = () => {
         .from('products')
         .select('*')
         .eq('is_active', true)
+        .neq('category', 'outfits')
         .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
@@ -107,6 +112,7 @@ export const useLatestProducts = (limit?: number) => {
         .select('*')
         .eq('is_active', true)
         .eq('show_in_latest', true)
+        .neq('category', 'outfits')
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: false });
       
@@ -131,6 +137,7 @@ export const useProductsByBrand = (brand: Brand) => {
         .eq('brand', brand)
         .eq('is_active', true)
         .eq('show_in_brand', true)
+        .neq('category', 'outfits')
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: false });
       
@@ -240,6 +247,7 @@ export const useSaleProducts = () => {
         .select('*')
         .eq('is_active', true)
         .eq('on_sale', true)
+        .neq('category', 'outfits')
         .is('deleted_at', null)
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: false });
@@ -287,9 +295,10 @@ export const useCreateProduct = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ brand, imageUrl, campaignId, category, showInLatest, showInSection, showInBrand }: { 
+    mutationFn: async ({ brand, imageUrl, campaignId, category, showInLatest, showInSection, showInBrand, caption }: { 
       brand?: Brand | null; 
       imageUrl: string; 
+      caption?: string | null;
       campaignId?: string; 
       category?: ProductCategory; 
       showInLatest?: boolean;
@@ -309,6 +318,7 @@ export const useCreateProduct = () => {
           show_in_latest: showInLatest ?? true,
           show_in_section: showInSection ?? true,
           show_in_brand: showInBrand ?? true,
+          caption: caption?.trim() ? caption.trim() : null,
         } as any)
         .select()
         .single();
@@ -326,8 +336,9 @@ export const useUpdateProduct = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ id, isActive, brand, campaignId, imageUrl, category, showInLatest, showInSection, showInBrand }: { 
+    mutationFn: async ({ id, isActive, brand, campaignId, imageUrl, category, showInLatest, showInSection, showInBrand, caption }: { 
       id: string; 
+      caption?: string | null;
       isActive?: boolean; 
       brand?: Brand | null; 
       campaignId?: string | null; 
@@ -346,6 +357,7 @@ export const useUpdateProduct = () => {
       if (showInLatest !== undefined) updates.show_in_latest = showInLatest;
       if (showInSection !== undefined) updates.show_in_section = showInSection;
       if (showInBrand !== undefined) updates.show_in_brand = showInBrand;
+      if (caption !== undefined) updates.caption = caption?.trim() ? caption.trim() : null;
       
       const { error } = await supabase
         .from('products')

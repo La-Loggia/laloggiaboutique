@@ -16,6 +16,7 @@ interface RawProduct {
   show_in_brand: boolean;
   category: 'ropa' | 'bolsos';
   on_sale?: boolean;
+  caption?: string | null;
 }
 
 const mapProduct = (raw: RawProduct): Product => ({
@@ -31,6 +32,7 @@ const mapProduct = (raw: RawProduct): Product => ({
   showInBrand: raw.show_in_brand,
   category: raw.category,
   onSale: raw.on_sale ?? false,
+  caption: raw.caption ?? null,
 });
 
 export type BolsoBrand = 'Replay' | 'RueMadam' | 'RiveGauche';

@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { Textarea } from '@/components/ui/textarea';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,6 +47,7 @@ const categoryLabels: Record<ProductCategory, string> = {
   'plumiferos': 'Plumíferos',
   'camisetas': 'Camisetas',
   'jeans': 'Espacio Jeans',
+  'outfits': 'Inspírate (outfits)',
 };
 
 // --- Visibility Toggle Component ---
@@ -92,9 +94,32 @@ interface SortableProductProps {
   onChangeCategory: (product: Product, newCategory: ProductCategory) => void;
   onChangeVisibility: (product: Product, state: Partial<VisibilityState>) => void;
   onReturnToSubmissions: (product: Product) => void;
+  onChangeCaption: (product: Product, caption: string) => void;
 }
 
-const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, onReplaceImage, onChangeBrand, onChangeCategory, onChangeVisibility, onReturnToSubmissions }: SortableProductProps) => {
+const CaptionEditor = ({ product, onSave }: { product: Product; onSave: (product: Product, caption: string) => void }) => {
+  const [value, setValue] = useState(product.caption ?? '');
+  useEffect(() => setValue(product.caption ?? ''), [product.caption]);
+  const dirty = value.trim() !== (product.caption ?? '').trim();
+  return (
+    <div className="mt-2 space-y-1">
+      <Textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={'Leyenda opcional (una prenda por línea)\nBomber — Saint Tropez'}
+        className="min-h-[60px] text-xs"
+        aria-label="Leyenda de la ficha"
+      />
+      {dirty && (
+        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onSave(product, value)}>
+          Guardar leyenda
+        </Button>
+      )}
+    </div>
+  );
+};
+
+const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, onReplaceImage, onChangeBrand, onChangeCategory, onChangeVisibility, onReturnToSubmissions, onChangeCaption }: SortableProductProps) => {
 
   const {
     attributes,
@@ -111,7 +136,7 @@ const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, on
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const showBrand = product.category !== 'jeans' && product.brand !== null;
+  const showBrand = product.category !== 'jeans' && product.category !== 'outfits' && product.brand !== null;
 
   return (
     <div ref={setNodeRef} style={style} className="bg-background/50 rounded-lg p-3">
@@ -218,6 +243,7 @@ const SortableProduct = ({ product, onToggleActive, onDelete, onManageImages, on
             showBrandToggle={showBrand}
             onChange={(state) => onChangeVisibility(product, state)}
           />
+          <CaptionEditor product={product} onSave={onChangeCaption} />
         </div>
       </div>
     </div>
@@ -238,6 +264,7 @@ const Admin = () => {
     plumiferos: false,
     camisetas: false,
     jeans: false,
+    outfits: false,
   });
   const [isUploading, setIsUploading] = useState(false);
   const [managingProduct, setManagingProduct] = useState<Product | null>(null);
@@ -346,10 +373,26 @@ const Admin = () => {
         updates.brand = null;
         updates.showInBrand = false;
       }
+      // Outfits mix brands: no brand page and kept out of Novedades.
+      if (newCategory === 'outfits') {
+        updates.brand = null;
+        updates.showInBrand = false;
+        updates.showInLatest = false;
+        updates.showInSection = true;
+      }
       await updateProduct.mutateAsync(updates);
       toast.success(`Categoría cambiada a ${categoryLabels[newCategory]}`);
     } catch (error) {
       toast.error('Error al cambiar la categoría');
+    }
+  };
+
+  const handleChangeCaption = async (product: Product, caption: string) => {
+    try {
+      await updateProduct.mutateAsync({ id: product.id, caption });
+      toast.success(caption.trim() ? 'Leyenda guardada' : 'Leyenda eliminada');
+    } catch (error) {
+      toast.error('Error al guardar la leyenda');
     }
   };
 
@@ -493,7 +536,7 @@ const Admin = () => {
         {productsLoading ? (
           <p className="text-muted-foreground text-center py-8">Cargando...</p>
         ) : (
-          (['ropa', 'bolsos', 'plumiferos', 'camisetas', 'jeans'] as ProductCategory[]).map((category) => {
+          (['ropa', 'bolsos', 'plumiferos', 'camisetas', 'jeans', 'outfits'] as ProductCategory[]).map((category) => {
             const categoryProducts = productsByCategory(category);
             const isCollapsed = collapsedSections[category];
             
@@ -547,6 +590,7 @@ const Admin = () => {
                                 onChangeCategory={handleChangeCategory}
                                 onChangeVisibility={handleChangeVisibility}
                                 onReturnToSubmissions={handleReturnToSubmissions}
+                                onChangeCaption={handleChangeCaption}
                               />
                             ))}
                           </div>

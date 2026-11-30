@@ -119,6 +119,7 @@ export type Database = {
         Row: {
           brand: Database["public"]["Enums"]["brand_type"] | null
           campaign_id: string | null
+          caption: string | null
           category: Database["public"]["Enums"]["product_category"]
           created_at: string
           deleted_at: string | null
@@ -135,6 +136,7 @@ export type Database = {
         Insert: {
           brand?: Database["public"]["Enums"]["brand_type"] | null
           campaign_id?: string | null
+          caption?: string | null
           category?: Database["public"]["Enums"]["product_category"]
           created_at?: string
           deleted_at?: string | null
@@ -151,6 +153,7 @@ export type Database = {
         Update: {
           brand?: Database["public"]["Enums"]["brand_type"] | null
           campaign_id?: string | null
+          caption?: string | null
           category?: Database["public"]["Enums"]["product_category"]
           created_at?: string
           deleted_at?: string | null
@@ -251,7 +254,13 @@ export type Database = {
         | "Vicolo"
         | "RiveGauche"
         | "Colette"
-      product_category: "ropa" | "bolsos" | "plumiferos" | "camisetas" | "jeans"
+      product_category:
+        | "ropa"
+        | "bolsos"
+        | "plumiferos"
+        | "camisetas"
+        | "jeans"
+        | "outfits"
       product_visibility: "all" | "brand_only" | "latest_only"
     }
     CompositeTypes: {
@@ -396,7 +405,14 @@ export const Constants = {
         "RiveGauche",
         "Colette",
       ],
-      product_category: ["ropa", "bolsos", "plumiferos", "camisetas", "jeans"],
+      product_category: [
+        "ropa",
+        "bolsos",
+        "plumiferos",
+        "camisetas",
+        "jeans",
+        "outfits",
+      ],
       product_visibility: ["all", "brand_only", "latest_only"],
     },
   },

@@ -30,7 +30,9 @@ const ProductCard = ({ product, onClick, index, featured = false, hideBrandName 
   
   // Generate descriptive, SEO-friendly alt text
   const brandName = product.brand ? getBrandDisplayName(product.brand) : 'Espacio Jeans';
-  const altText = `Prenda ${category} de ${brandName} para mujer - La Loggia boutique Alicante`;
+  const altText = product.category === 'outfits'
+    ? 'Outfit de inspiración de moda italiana de mujer - La Loggia boutique Alicante'
+    : `Prenda ${category} de ${brandName} para mujer - La Loggia boutique Alicante`;
   
   // First 4 products are above the fold and should load with priority
   const isPriority = index < 4;
@@ -64,7 +66,7 @@ const ProductCard = ({ product, onClick, index, featured = false, hideBrandName 
       </div>
       {!hideBrandName && (
         <p className={`brand-name text-center ${featured ? 'text-sm mt-2' : ''}`}>
-          {product.category === 'jeans' || !product.brand ? 'ESPACIO JEANS' : getBrandDisplayName(product.brand)}
+          {product.category === 'outfits' ? 'INSPÍRATE' : product.category === 'jeans' || !product.brand ? 'ESPACIO JEANS' : getBrandDisplayName(product.brand)}
         </p>
       )}
     </article>

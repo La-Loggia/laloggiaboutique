@@ -25,6 +25,7 @@ const categoryLabels: Record<ProductCategory, string> = {
   'plumiferos': 'Plumíferos',
   'camisetas': 'Camisetas',
   'jeans': 'Espacio Jeans',
+  'outfits': 'Inspírate (outfits)',
 };
 
 const brandCategories: Record<string, string> = {
@@ -81,7 +82,9 @@ const EditableProductCard = ({
 
   const handleChangeCategory = async (newCategory: ProductCategory) => {
     try {
-      await updateProduct.mutateAsync({ id: product.id, category: newCategory });
+      await updateProduct.mutateAsync(newCategory === 'outfits'
+        ? { id: product.id, category: newCategory, brand: null, showInBrand: false, showInLatest: false, showInSection: true }
+        : { id: product.id, category: newCategory });
       toast.success(`Categoría cambiada`);
     } catch {
       toast.error('Error al cambiar categoría');
@@ -192,7 +195,7 @@ const EditableProductCard = ({
       
       {!hideBrandName && (
         <p className={`brand-name text-center ${featured ? 'text-sm mt-2' : ''}`}>
-          {product.category === 'jeans' || !product.brand ? 'ESPACIO JEANS' : displayBrandName}
+          {product.category === 'outfits' ? 'INSPÍRATE' : product.category === 'jeans' || !product.brand ? 'ESPACIO JEANS' : displayBrandName}
         </p>
       )}
       
