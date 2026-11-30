@@ -127,7 +127,11 @@ const AdminToolbar = () => {
         </div>
       </div>
       
-      <UploadProductDialog open={showUploadPanel} onClose={() => setShowUploadPanel(false)} />
+      <UploadProductDialog
+        open={showUploadPanel}
+        onClose={() => setShowUploadPanel(false)}
+        campaignId={campaigns?.find(c => c.isActive)?.id}
+      />
     </>
   );
 };

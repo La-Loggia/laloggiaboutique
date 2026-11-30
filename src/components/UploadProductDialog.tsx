@@ -61,9 +61,11 @@ interface UploadProductDialogProps {
   initialBrand?: Brand | null;
   /** Called after the product is created successfully. Receives the new product. */
   onPublished?: (product: Product) => void | Promise<void>;
+  /** Optional campaign to associate with the new product (only passed by the admin toolbar). */
+  campaignId?: string;
 }
 
-const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: UploadProductDialogProps) => {
+const UploadProductDialog = ({ open, onClose, initialBrand, onPublished, campaignId }: UploadProductDialogProps) => {
   const [step, setStep] = useState<'section' | 'details'>('section');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<Brand>(initialBrand || 'MOOR');
@@ -128,6 +130,7 @@ const UploadProductDialog = ({ open, onClose, initialBrand, onPublished }: Uploa
         showInSection: isOutfit ? true : visibility.showInSection,
         showInBrand: isNoBrand ? false : visibility.showInBrand,
         caption,
+        campaignId,
       });
       if (onPublished) await onPublished(created);
       toast.success('Prenda añadida correctamente');
